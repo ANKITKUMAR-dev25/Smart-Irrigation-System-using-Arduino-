@@ -1,0 +1,52 @@
+// 🌱 Smart Irrigation System using Arduino
+
+// Pin Definitions
+const int soilSensorPin = A0;   // Soil moisture sensor
+const int relayPin = 7;         // Relay module
+const int ledPin = 13;          // Status LED (optional)
+
+// Calibration Values (adjust based on your soil)
+int dryValue = 800;   // Value when soil is dry
+int wetValue = 300;   // Value when soil is wet
+
+int moisturePercent = 0;
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(relayPin, OUTPUT);
+  pinMode(ledPin, OUTPUT);
+
+  digitalWrite(relayPin, HIGH); // Pump OFF initially
+}
+
+void loop() {
+  int sensorValue = analogRead(soilSensorPin);
+
+  // Convert sensor value to percentage (0–100%)
+  moisturePercent = map(sensorValue, dryValue, wetValue, 0, 100);
+
+  // Limit values between 0–100
+  moisturePercent = constrain(moisturePercent, 0, 100);
+
+  // Print values to Serial Monitor
+  Serial.print("Sensor Value: ");
+  Serial.print(sensorValue);
+  Serial.print(" | Moisture: ");
+  Serial.print(moisturePercent);
+  Serial.println("%");
+
+  // 🌿 Irrigation Logic
+  if (moisturePercent < 30) {
+    digitalWrite(relayPin, LOW);   // Pump ON
+    digitalWrite(ledPin, HIGH);    // LED ON
+    Serial.println("Soil is DRY → Pump ON 💧");
+  } 
+  else {
+    digitalWrite(relayPin, HIGH);  // Pump OFF
+    digitalWrite(ledPin, LOW);     // LED OFF
+    Serial.println("Soil is WET → Pump OFF ❌");
+  }
+
+  delay(2000); // Read every 2 seconds
+}
